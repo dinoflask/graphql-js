@@ -172,21 +172,33 @@ export class ASTValidationContext {
 /** @internal */
 export type ASTValidationRule = (context: ASTValidationContext) => ASTVisitor;
 
+/**
+ * Options used when constructing an {@link SDLValidationContext}.
+ * @internal
+ */
+export interface SDLValidationContextOptions {
+  /** Whether suggestion text should be omitted from errors. */
+  hideSuggestions?: Maybe<boolean>;
+}
+
 /** @internal */
 export class SDLValidationContext extends ASTValidationContext {
   private _schema: Maybe<GraphQLSchema>;
+  private _hideSuggestions: boolean;
 
   constructor(
     ast: DocumentNode,
     schema: Maybe<GraphQLSchema>,
     onError: (error: GraphQLError) => void,
+    options?: SDLValidationContextOptions,
   ) {
     super(ast, onError);
     this._schema = schema;
+    this._hideSuggestions = options?.hideSuggestions ?? false;
   }
 
   get hideSuggestions(): boolean {
-    return false;
+    return this._hideSuggestions;
   }
 
   override get [Symbol.toStringTag](): string {
