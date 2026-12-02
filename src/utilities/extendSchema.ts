@@ -79,6 +79,14 @@ interface Options extends GraphQLSchemaValidationOptions {
    * @internal
    */
   assumeValidSDL?: boolean | undefined;
+
+  /**
+   * Set to true to omit "Did you mean ...?" suggestions from SDL validation
+   * errors. Has no effect when SDL validation is skipped.
+   *
+   * Default: false
+   */
+  hideSuggestions?: Maybe<boolean>;
 }
 
 /**
@@ -158,7 +166,9 @@ export function extendSchema(
   assertSchema(schema);
 
   if (options?.assumeValid !== true && options?.assumeValidSDL !== true) {
-    assertValidSDLExtension(documentAST, schema);
+    assertValidSDLExtension(documentAST, schema, {
+      hideSuggestions: options?.hideSuggestions,
+    });
   }
 
   const schemaConfig = schema.toConfig();

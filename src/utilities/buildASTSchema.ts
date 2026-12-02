@@ -1,5 +1,7 @@
 /** @category Schema Construction */
 
+import type { Maybe } from '../jsutils/Maybe.ts';
+
 import type { DocumentNode } from '../language/ast.ts';
 import type { ParseOptions } from '../language/parser.ts';
 import { parse } from '../language/parser.ts';
@@ -21,6 +23,14 @@ export interface BuildSchemaOptions extends GraphQLSchemaValidationOptions {
    * Default: false
    */
   assumeValidSDL?: boolean | undefined;
+
+  /**
+   * Set to true to omit "Did you mean ...?" suggestions from SDL validation
+   * errors. Has no effect when SDL validation is skipped.
+   *
+   * Default: false
+   */
+  hideSuggestions?: Maybe<boolean>;
 }
 
 /**
@@ -65,7 +75,9 @@ export function buildASTSchema(
   options?: BuildSchemaOptions,
 ): GraphQLSchema {
   if (options?.assumeValid !== true && options?.assumeValidSDL !== true) {
-    assertValidSDL(documentAST);
+    assertValidSDL(documentAST, {
+      hideSuggestions: options?.hideSuggestions,
+    });
   }
 
   const emptySchemaConfig = {
@@ -156,5 +168,6 @@ export function buildSchema(
   return buildASTSchema(document, {
     assumeValidSDL: options?.assumeValidSDL,
     assumeValid: options?.assumeValid,
+    hideSuggestions: options?.hideSuggestions,
   });
 }
