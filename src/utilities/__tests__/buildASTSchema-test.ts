@@ -1130,6 +1130,94 @@ describe('Schema Builder', () => {
     buildSchema(sdl, { assumeValidSDL: true });
   });
 
+  it('Includes suggestions in SDL validation errors by default', () => {
+    const sdl = `
+      type Query {
+        name: String
+      }
+
+      schema {
+        query: QueryXYZ
+      }
+    `;
+    const message = 'Unknown type "QueryXYZ". Did you mean "Query"?';
+
+    expect(() => buildSchema(sdl))
+      .to.throw()
+      .with.property('message', message);
+    expect(() => buildSchema(sdl, { hideSuggestions: false }))
+      .to.throw()
+      .with.property('message', message);
+    expect(() => buildASTSchema(parse(sdl), { hideSuggestions: false }))
+      .to.throw()
+      .with.property('message', message);
+  });
+
+  it('Hides suggestions for unknown types when hideSuggestions is true', () => {
+    const sdl = `
+      type Query {
+        name: String
+      }
+
+      schema {
+        query: QueryXYZ
+      }
+    `;
+    const message = 'Unknown type "QueryXYZ".';
+
+    expect(() => buildSchema(sdl, { hideSuggestions: true }))
+      .to.throw()
+      .with.property('message', message);
+    expect(() => buildASTSchema(parse(sdl), { hideSuggestions: true }))
+      .to.throw()
+      .with.property('message', message);
+  });
+
+  it('Hides suggestions for unknown directive arguments when hideSuggestions is true', () => {
+    const sdl = `
+      directive @test(name: String) on OBJECT
+
+      type Query @test(nam: "x") {
+        name: String
+      }
+    `;
+
+    expect(() => buildSchema(sdl))
+      .to.throw()
+      .with.property(
+        'message',
+        'Unknown argument "nam" on directive "@test". Did you mean "name"?',
+      );
+    expect(() => buildSchema(sdl, { hideSuggestions: true }))
+      .to.throw()
+      .with.property('message', 'Unknown argument "nam" on directive "@test".');
+  });
+
+  it('Hides suggestions for extensions of undefined types when hideSuggestions is true', () => {
+    const sdl = `
+      type Query {
+        name: String
+      }
+
+      extend type Quer {
+        other: String
+      }
+    `;
+
+    expect(() => buildSchema(sdl))
+      .to.throw()
+      .with.property(
+        'message',
+        'Cannot extend type "Quer" because it is not defined. Did you mean "Query"?',
+      );
+    expect(() => buildSchema(sdl, { hideSuggestions: true }))
+      .to.throw()
+      .with.property(
+        'message',
+        'Cannot extend type "Quer" because it is not defined.',
+      );
+  });
+
   it('buildSchema parses directives on directive definitions', () => {
     const schema = buildSchema(
       dedent`
