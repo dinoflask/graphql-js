@@ -24,8 +24,14 @@ function expectValid(queryStr: string) {
   expectErrors(queryStr).toDeepEqual([]);
 }
 
-function expectSDLErrors(sdlStr: string, schema?: GraphQLSchema) {
-  return expectSDLValidationErrors(schema, KnownTypeNamesRule, sdlStr);
+function expectSDLErrors(
+  sdlStr: string,
+  schema?: GraphQLSchema,
+  hideSuggestions?: boolean,
+) {
+  return expectSDLValidationErrors(schema, KnownTypeNamesRule, sdlStr, {
+    hideSuggestions,
+  });
 }
 
 function expectValidSDL(sdlStr: string, schema?: GraphQLSchema) {
@@ -254,6 +260,34 @@ describe('Validate: Known type names', () => {
         {
           message: 'Unknown type "N". Did you mean "A" or "B"?',
           locations: [{ line: 24, column: 25 }],
+        },
+      ]);
+    });
+
+    it('unknown type references (no suggestions)', () => {
+      expectSDLErrors(
+        `
+        type A
+        type B
+
+        type SomeObject implements C {
+          e(d: D): E
+        }
+      `,
+        undefined,
+        true,
+      ).toDeepEqual([
+        {
+          message: 'Unknown type "C".',
+          locations: [{ line: 5, column: 36 }],
+        },
+        {
+          message: 'Unknown type "D".',
+          locations: [{ line: 6, column: 16 }],
+        },
+        {
+          message: 'Unknown type "E".',
+          locations: [{ line: 6, column: 20 }],
         },
       ]);
     });

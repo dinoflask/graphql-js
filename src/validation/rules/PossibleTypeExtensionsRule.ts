@@ -103,7 +103,9 @@ export function PossibleTypeExtensionsRule(
       context.reportError(
         new GraphQLError(
           `Cannot extend type "${typeName}" because it is not defined.` +
-            didYouMean(suggestionList(typeName, allTypeNames)),
+            (context.hideSuggestions
+              ? ''
+              : didYouMean(suggestionList(typeName, allTypeNames))),
           { nodes: node.name },
         ),
       );
