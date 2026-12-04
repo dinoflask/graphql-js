@@ -8,8 +8,14 @@ import { PossibleTypeExtensionsRule } from '../rules/PossibleTypeExtensionsRule.
 
 import { expectSDLValidationErrors } from './harness.ts';
 
-function expectSDLErrors(sdlStr: string, schema?: GraphQLSchema) {
-  return expectSDLValidationErrors(schema, PossibleTypeExtensionsRule, sdlStr);
+function expectSDLErrors(
+  sdlStr: string,
+  schema?: GraphQLSchema,
+  hideSuggestions?: boolean,
+) {
+  return expectSDLValidationErrors(schema, PossibleTypeExtensionsRule, sdlStr, {
+    hideSuggestions,
+  });
 }
 
 function expectValidSDL(sdlStr: string, schema?: GraphQLSchema) {
@@ -91,6 +97,24 @@ describe('Validate: Possible type extensions', () => {
       { message, locations: [{ line: 7, column: 20 }] },
       { message, locations: [{ line: 8, column: 19 }] },
       { message, locations: [{ line: 9, column: 20 }] },
+    ]);
+  });
+
+  it('extending unknown type (no suggestions)', () => {
+    const message = 'Cannot extend type "Unknown" because it is not defined.';
+
+    expectSDLErrors(
+      `
+      type Known
+
+      extend scalar Unknown @dummy
+      extend type Unknown @dummy
+    `,
+      undefined,
+      true,
+    ).toDeepEqual([
+      { message, locations: [{ line: 4, column: 21 }] },
+      { message, locations: [{ line: 5, column: 19 }] },
     ]);
   });
 
