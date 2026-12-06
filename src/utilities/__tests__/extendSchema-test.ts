@@ -1201,10 +1201,16 @@ describe('extendSchema', () => {
 
     expect(() => extendSchema(schema, extendAST))
       .to.throw()
-      .with.property('message', 'Unknown type "QueryXYZ". Did you mean "Query"?');
+      .with.property(
+        'message',
+        'Unknown type "QueryXYZ". Did you mean "Query"?',
+      );
     expect(() => extendSchema(schema, extendAST, { hideSuggestions: false }))
       .to.throw()
-      .with.property('message', 'Unknown type "QueryXYZ". Did you mean "Query"?');
+      .with.property(
+        'message',
+        'Unknown type "QueryXYZ". Did you mean "Query"?',
+      );
     expect(() => extendSchema(schema, extendAST, { hideSuggestions: true }))
       .to.throw()
       .with.property('message', 'Unknown type "QueryXYZ".');
@@ -1212,19 +1218,19 @@ describe('extendSchema', () => {
 
   it('Hides suggestions for extensions of undefined types when hideSuggestions is true', () => {
     const schema = buildSchema('type Query { name: String }');
-    const extendAST = parse('extend type Quer { other: String }');
+    const extendAST = parse('extend type Queue { other: String }');
 
     expect(() => extendSchema(schema, extendAST))
       .to.throw()
       .with.property(
         'message',
-        'Cannot extend type "Quer" because it is not defined. Did you mean "Query"?',
+        'Cannot extend type "Queue" because it is not defined. Did you mean "Query"?',
       );
     expect(() => extendSchema(schema, extendAST, { hideSuggestions: true }))
       .to.throw()
       .with.property(
         'message',
-        'Cannot extend type "Quer" because it is not defined.',
+        'Cannot extend type "Queue" because it is not defined.',
       );
   });
 

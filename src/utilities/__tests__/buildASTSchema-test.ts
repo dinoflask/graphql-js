@@ -1199,7 +1199,7 @@ describe('Schema Builder', () => {
         name: String
       }
 
-      extend type Quer {
+      extend type Queue {
         other: String
       }
     `;
@@ -1208,13 +1208,13 @@ describe('Schema Builder', () => {
       .to.throw()
       .with.property(
         'message',
-        'Cannot extend type "Quer" because it is not defined. Did you mean "Query"?',
+        'Cannot extend type "Queue" because it is not defined. Did you mean "Query"?',
       );
     expect(() => buildSchema(sdl, { hideSuggestions: true }))
       .to.throw()
       .with.property(
         'message',
-        'Cannot extend type "Quer" because it is not defined.',
+        'Cannot extend type "Queue" because it is not defined.',
       );
   });
 
