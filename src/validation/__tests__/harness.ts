@@ -10,6 +10,7 @@ import { buildSchema } from '../../utilities/buildASTSchema.ts';
 
 import { validate, validateSDL } from '../validate.ts';
 import type {
+  SDLValidationContextOptions,
   SDLValidationRule,
   ValidationRule,
 } from '../ValidationContext.ts';
@@ -158,8 +159,9 @@ export function expectSDLValidationErrors(
   schema: Maybe<GraphQLSchema>,
   rule: SDLValidationRule,
   sdlStr: string,
+  options?: SDLValidationContextOptions,
 ): any {
   const doc = parse(sdlStr);
-  const errors = validateSDL(doc, schema, [rule]);
+  const errors = validateSDL(doc, schema, [rule], options);
   return expectJSON(errors);
 }

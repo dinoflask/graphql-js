@@ -1195,6 +1195,45 @@ describe('extendSchema', () => {
     extendSchema(schema, extendAST, { assumeValidSDL: true });
   });
 
+  it('Hides suggestions for unknown types when hideSuggestions is true', () => {
+    const schema = buildSchema('type Query { name: String }');
+    const extendAST = parse('extend type Query { other: QueryXYZ }');
+
+    expect(() => extendSchema(schema, extendAST))
+      .to.throw()
+      .with.property(
+        'message',
+        'Unknown type "QueryXYZ". Did you mean "Query"?',
+      );
+    expect(() => extendSchema(schema, extendAST, { hideSuggestions: false }))
+      .to.throw()
+      .with.property(
+        'message',
+        'Unknown type "QueryXYZ". Did you mean "Query"?',
+      );
+    expect(() => extendSchema(schema, extendAST, { hideSuggestions: true }))
+      .to.throw()
+      .with.property('message', 'Unknown type "QueryXYZ".');
+  });
+
+  it('Hides suggestions for extensions of undefined types when hideSuggestions is true', () => {
+    const schema = buildSchema('type Query { name: String }');
+    const extendAST = parse('extend type Queue { other: String }');
+
+    expect(() => extendSchema(schema, extendAST))
+      .to.throw()
+      .with.property(
+        'message',
+        'Cannot extend type "Queue" because it is not defined. Did you mean "Query"?',
+      );
+    expect(() => extendSchema(schema, extendAST, { hideSuggestions: true }))
+      .to.throw()
+      .with.property(
+        'message',
+        'Cannot extend type "Queue" because it is not defined.',
+      );
+  });
+
   it('Throws on unknown types', () => {
     const schema = new GraphQLSchema({});
     const ast = parse(`
